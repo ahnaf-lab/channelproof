@@ -10,6 +10,7 @@ from .noise import (
     NoiseSource,
     UniformJitter,
 )
+from .process import read_mtime, receive, run_channel, send, touch
 
 __version__ = "0.1.0"
 
@@ -26,4 +27,9 @@ __all__ = [
     "MtimeQuantizer",
     "NoiseSource",
     "UniformJitter",
+    "read_mtime",
+    "receive",
+    "run_channel",
+    "send",
+    "touch",
 ]

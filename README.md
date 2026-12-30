@@ -6,12 +6,19 @@ between two processes that otherwise share no memory or network. It is meant
 as a concrete, runnable check of whether an "isolated" multi-agent sandbox
 actually blocks a known covert-channel class.
 
-This is the first of several milestones. What exists so far is the channel
-model itself: an on-off-keyed encoder/decoder pair that turns a bitstream
-into a sequence of touch timestamps (and back), plus a set of injectable
-noise sources (jitter, mtime quantization, dropped samples) for simulating
-real-world timing imperfections. Everything here is deterministic given a
-seed — no wall-clock time, threads, or actual file I/O are involved yet.
+This is early in a series of milestones. So far there is the channel model
+itself: an on-off-keyed encoder/decoder pair that turns a bitstream into a
+sequence of touch timestamps (and back), plus a set of injectable noise
+sources (jitter, mtime quantization, dropped samples) for simulating
+real-world timing imperfections. That part is deterministic given a seed —
+no wall-clock time, threads, or file I/O involved.
+
+On top of that model there is now a real sender/receiver pair: two routines
+that run the same protocol against an actual file on disk, in real wall-clock
+time, and can be launched as two separate OS processes with no shared memory.
+The sender sleeps to each slot's touch moment and calls `os.utime` on the
+shared file; the receiver only ever calls `os.stat` on that same path. No
+other data passes between them — no pipe, no socket, no shared variable.
 
 ## Install
 
@@ -52,6 +59,30 @@ the bit sequences the encoder/decoder operate on. Built-in noise sources
 `ChainedNoise`) can be combined to model different real-world conditions; all
 of them take an explicit `random.Random` instance, so a full simulation run
 is reproducible end to end from a single seed.
+
+### Running the channel over a real file
+
+`channelproof.run_channel` launches an actual sender process and an actual
+receiver process (via `multiprocessing`) that only ever communicate through
+one shared file's mtime:
+
+```python
+from channelproof import ChannelParams, run_channel
+
+params = ChannelParams(symbol_period=0.2, touch_offset=0.05)
+bits = [1, 0, 1, 1, 0, 0, 1, 0]
+
+received = run_channel(bits, params, path="/tmp/channelproof-demo")
+print(received == bits)
+```
+
+Both sides must already agree on `params` and on an absolute start time
+before the run begins (the same way two sandboxed agents might agree on a
+protocol out-of-band); `run_channel` picks that start time and hands it to
+both processes. The lower-level `send` / `receive` functions (and the
+`touch` / `read_mtime` primitives they're built from) let you run the sender
+and receiver separately, e.g. from two different scripts or containers that
+share nothing but a bind-mounted file path.
 
 ## Status
 
