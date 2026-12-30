@@ -20,6 +20,7 @@ from .noise import (
     UniformJitter,
 )
 from .process import read_mtime, receive, run_channel, send, touch
+from .sandbox import ProbeResult, SandboxEndpoint, format_probe_result, run_probe
 from .scope import ScopeFrame, TraceBuffer, run_scope
 
 __version__ = "0.1.0"
@@ -49,6 +50,10 @@ __all__ = [
     "run_channel",
     "send",
     "touch",
+    "ProbeResult",
+    "SandboxEndpoint",
+    "format_probe_result",
+    "run_probe",
     "ScopeFrame",
     "TraceBuffer",
     "run_scope",
