@@ -1,0 +1,29 @@
+"""channelproof: model and measure a timing covert channel over a shared file's mtime."""
+
+from .bits import bits_to_bytes, bytes_to_bits
+from .channel import ChannelParams, Decoder, Encoder, bit_error_rate
+from .noise import (
+    ChainedNoise,
+    DropoutNoise,
+    GaussianJitter,
+    MtimeQuantizer,
+    NoiseSource,
+    UniformJitter,
+)
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "bits_to_bytes",
+    "bytes_to_bits",
+    "ChannelParams",
+    "Decoder",
+    "Encoder",
+    "bit_error_rate",
+    "ChainedNoise",
+    "DropoutNoise",
+    "GaussianJitter",
+    "MtimeQuantizer",
+    "NoiseSource",
+    "UniformJitter",
+]
