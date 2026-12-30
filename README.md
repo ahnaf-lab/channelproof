@@ -20,6 +20,11 @@ The sender sleeps to each slot's touch moment and calls `os.utime` on the
 shared file; the receiver only ever calls `os.stat` on that same path. No
 other data passes between them — no pipe, no socket, no shared variable.
 
+On top of that there is now a live oscilloscope-style terminal view: a
+scrolling ASCII waveform of the raw samples the receiver is polling, with the
+decoded bitstream streaming in below it as each slot completes, so you can
+watch the same signal the receiver is working from in real time.
+
 ## Install
 
 ```sh
@@ -83,6 +88,41 @@ both processes. The lower-level `send` / `receive` functions (and the
 `touch` / `read_mtime` primitives they're built from) let you run the sender
 and receiver separately, e.g. from two different scripts or containers that
 share nothing but a bind-mounted file path.
+
+### Watching the live oscilloscope trace
+
+`channelproof.run_scope` polls a shared file's mtime exactly like `receive`,
+but renders a scrolling waveform of the raw samples plus the decoded
+bitstream to a terminal as the run happens, instead of only returning bits at
+the end:
+
+```python
+import multiprocessing
+import time
+
+from channelproof import ChannelParams, run_scope
+from channelproof.process import send
+
+params = ChannelParams(symbol_period=0.2, touch_offset=0.05)
+bits = [1, 0, 1, 1, 0, 0, 1, 0]
+path = "/tmp/channelproof-demo"
+start_time = time.time() + 0.3
+
+sender = multiprocessing.Process(target=send, args=(path, bits, params, start_time))
+sender.start()
+received = run_scope(path, num_bits=len(bits), params=params, start_time=start_time)
+sender.join()
+```
+
+A full runnable demo (spawns its own sender process over a temp file, prints
+the live trace, then reports bit error rate) is installed as a console
+script:
+
+```sh
+channelproof --bits 32 --period 0.25 --seed 1
+# or, without installing a console script:
+python -m channelproof --bits 32 --period 0.25 --seed 1
+```
 
 ## Status
 

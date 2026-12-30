@@ -10,5 +10,8 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 
+[project.scripts]
+channelproof = "channelproof.cli:main"
+
 [tool.setuptools.packages.find]
 include = ["channelproof*"]

@@ -11,6 +11,7 @@ from .noise import (
     UniformJitter,
 )
 from .process import read_mtime, receive, run_channel, send, touch
+from .scope import ScopeFrame, TraceBuffer, run_scope
 
 __version__ = "0.1.0"
 
@@ -32,4 +33,7 @@ __all__ = [
     "run_channel",
     "send",
     "touch",
+    "ScopeFrame",
+    "TraceBuffer",
+    "run_scope",
 ]
