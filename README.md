@@ -25,6 +25,13 @@ scrolling ASCII waveform of the raw samples the receiver is polling, with the
 decoded bitstream streaming in below it as each slot completes, so you can
 watch the same signal the receiver is working from in real time.
 
+On top of that there is now a capacity report: a seeded sweep over a range of
+noise conditions (increasing timing jitter, increasing sample dropout) that
+measures bit error rate at each point and converts it into an estimate of
+channel capacity in bits/sec, using the standard binary-symmetric-channel
+formula. This is what actually answers "how much information can cross this
+channel," rather than just reporting a single bit error rate in isolation.
+
 ## Install
 
 ```sh
@@ -122,6 +129,33 @@ script:
 channelproof --bits 32 --period 0.25 --seed 1
 # or, without installing a console script:
 python -m channelproof --bits 32 --period 0.25 --seed 1
+```
+
+### Measuring capacity across a noise sweep
+
+`channelproof.sweep` (with `channelproof.default_noise_sweep` for a
+reasonable default set of conditions) runs the deterministic channel model
+— no real file or wall-clock time involved — through a seeded series of
+noise points, and reports bit error rate plus an estimated channel capacity
+in bits/sec at each one:
+
+```python
+from channelproof import ChannelParams, default_noise_sweep, format_report, sweep
+
+params = ChannelParams(symbol_period=0.25, touch_offset=0.05)
+points = sweep(params, default_noise_sweep(params), seed=1, num_bits=256, trials=3)
+print(format_report(points))
+```
+
+Capacity is computed with the standard binary-symmetric-channel formula,
+`capacity = symbol_rate * (1 - H(ber))` (`channelproof.bsc_capacity` /
+`binary_entropy`), so it reflects how much information actually gets through
+as a noise source gets worse, not just the raw symbol rate or bit error rate
+in isolation. The same report is available from the command line without
+writing any code:
+
+```sh
+channelproof --report --bits 256 --period 0.25 --seed 1 --trials 3
 ```
 
 ## Status

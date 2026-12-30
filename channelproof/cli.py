@@ -16,6 +16,7 @@ import tempfile
 import time
 from typing import List, Optional
 
+from .capacity import default_noise_sweep, format_report, sweep
 from .channel import ChannelParams, bit_error_rate
 from .process import send
 from .scope import run_scope
@@ -37,12 +38,35 @@ def _parse_args(argv: List[str]) -> argparse.Namespace:
     parser.add_argument("--path", default=None, help="shared file path (default: a temp file)")
     parser.add_argument("--seed", type=int, default=None, help="seed for the random bitstream")
     parser.add_argument("--width", type=int, default=60, help="oscilloscope trace width in columns")
+    parser.add_argument(
+        "--report",
+        action="store_true",
+        help=(
+            "skip the live demo and instead print a capacity report: measured "
+            "bits/sec and bit error rate across a seeded noise sweep"
+        ),
+    )
+    parser.add_argument(
+        "--trials", type=int, default=3, help="seeded trials to average per report noise point"
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = _parse_args(sys.argv[1:] if argv is None else argv)
     params = ChannelParams(symbol_period=args.period, touch_offset=args.offset)
+
+    if args.report:
+        points = sweep(
+            params,
+            default_noise_sweep(params),
+            seed=args.seed if args.seed is not None else 0,
+            num_bits=args.bits,
+            trials=args.trials,
+        )
+        print(format_report(points))
+        return 0
+
     rng = random.Random(args.seed)
     bits = [rng.randint(0, 1) for _ in range(args.bits)]
 
