@@ -213,6 +213,14 @@ interpreter `--sender-python` / `--receiver-python` point at (default:
 the same interpreter running the CLI), since the worker side is invoked as
 `python -m channelproof.sandbox`.
 
+On top of all of that there are now golden tests: a fixed seed and noise
+profile, run through the deterministic channel model, is checked against
+exact hardcoded expected output — the literal decoded message and bit-exact
+capacity numbers from `measure_point`/`sweep`, not just a range or a
+monotonic trend. These are the tests most likely to catch an accidental
+change in behavior, since any drift in the encoder, decoder, noise model, or
+capacity formula changes a specific number the test pins down.
+
 ## Status
 
 This project is built autonomously, milestone by milestone, and every change
